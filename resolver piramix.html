@@ -1,0 +1,1432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <title>Como Montar o Pyraminx</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --y: #d4e84a; /* amarelo-lima */
+        --b: #3b9de8; /* azul */
+        --r: #e8453c; /* vermelho */
+        --g: #3fc87a; /* verde */
+        --bg: #f4f4f0;
+        --white: #ffffff;
+        --surface: #ffffff;
+        --border: #e0e0d8;
+        --text: #1a1a1a;
+        --muted: #888880;
+        --rad: 16px;
+        --ease: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        --sat: env(safe-area-inset-top, 0px);
+        --sab: env(safe-area-inset-bottom, 0px);
+        --nav-h: 80px;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "DM Sans", sans-serif;
+        font-size: 15px;
+        line-height: 1.6;
+        min-height: 100dvh;
+        padding-bottom: calc(var(--nav-h) + var(--sab) + 16px);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ══ HERO HEADER ══ */
+      .hero {
+        background: var(--b);
+        position: relative;
+        overflow: hidden;
+        padding: calc(var(--sat) + 18px) 20px 0;
+      }
+
+      /* big decorative triangles background */
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background:
+    /* top-left triangle */ linear-gradient(
+            135deg,
+            rgba(255, 255, 255, 0.12) 25%,
+            transparent 25%
+          ),
+          /* bottom-right accent */
+            linear-gradient(315deg, rgba(0, 0, 0, 0.08) 20%, transparent 20%);
+        pointer-events: none;
+      }
+
+      .hero-top {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        position: relative;
+        z-index: 1;
+      }
+
+      /* four-triangle pyraminx logo */
+      .pyra-logo {
+        flex-shrink: 0;
+        width: 40px;
+        height: 36px;
+        position: relative;
+      }
+      .pyra-logo svg {
+        width: 100%;
+        height: 100%;
+      }
+
+      .hero-text {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .hero-text h1 {
+        font-family: "Syne", sans-serif;
+        font-size: 1.1rem;
+        font-weight: 800;
+        color: #fff;
+        line-height: 1.1;
+        text-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      }
+
+      .hero-text h1 em {
+        font-style: normal;
+        color: var(--y);
+      }
+
+      .playlist-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        font-family: "Syne", sans-serif;
+        color: #111;
+        text-decoration: none;
+        margin-top: 8px;
+        background: var(--y);
+        padding: 5px 12px 5px 8px;
+        border-radius: 99px;
+        transition: transform var(--ease), box-shadow var(--ease);
+        white-space: nowrap;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        -webkit-tap-highlight-color: transparent;
+      }
+      .playlist-link:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      }
+      .playlist-link:active {
+        transform: scale(0.95);
+      }
+
+      /* decorative triangle stripe at bottom of hero */
+      .hero-stripe {
+        display: flex;
+        margin-top: 14px;
+        position: relative;
+        z-index: 1;
+        /* shift left to bleed full width */
+        margin-left: -20px;
+        margin-right: -20px;
+      }
+
+      .stripe-tri {
+        flex: 1;
+        height: 20px;
+        clip-path: polygon(0 100%, 50% 0, 100% 100%);
+      }
+
+      /* ══ PROGRESS ══ */
+      .progress-strip {
+        padding: 12px 20px 6px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--white);
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      }
+
+      .progress-track {
+        flex: 1;
+        height: 6px;
+        background: #e8e8e0;
+        border-radius: 99px;
+        overflow: hidden;
+      }
+
+      .progress-fill {
+        height: 100%;
+        border-radius: 99px;
+        transition: width var(--ease);
+        background: linear-gradient(90deg, var(--b), var(--g));
+      }
+
+      .progress-label {
+        font-size: 0.72rem;
+        color: var(--muted);
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+      }
+
+      /* ══ STEP DOTS ══ */
+      .step-dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 20px 4px;
+        background: var(--bg);
+      }
+
+      .step-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #d8d8d0;
+        transition: background var(--ease), transform var(--ease);
+      }
+      .step-dot.active {
+        transform: scale(1.4);
+      }
+      .step-dot.done {
+      }
+
+      /* ══ STEP HEADER ══ */
+      .step-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 20px 14px;
+      }
+
+      .step-badge {
+        font-family: "Syne", sans-serif;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        color: #fff;
+        padding: 4px 11px;
+        border-radius: 99px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+
+      .step-title {
+        font-family: "Syne", sans-serif;
+        font-size: 1.18rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text);
+      }
+
+      /* ══ VIDEO ══ */
+      .video-outer {
+        padding: 0 20px 20px;
+      }
+
+      .video-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 250px;
+        margin: 0 auto;
+      }
+
+      /* colored border ring */
+      .video-ring {
+        position: absolute;
+        inset: -3px;
+        border-radius: calc(var(--rad) + 4px);
+        z-index: 0;
+        padding: 3px;
+        background: linear-gradient(
+          135deg,
+          var(--y),
+          var(--b),
+          var(--r),
+          var(--g)
+        );
+      }
+
+      .video-ratio {
+        position: relative;
+        width: 100%;
+        padding-top: 177.78%;
+        border-radius: var(--rad);
+        overflow: hidden;
+        z-index: 1;
+        background: #000;
+      }
+
+      .video-ratio iframe,
+      .video-ratio video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border: none;
+        object-fit: cover;
+      }
+
+      .video-ytlink {
+        display: block;
+        text-align: center;
+        margin-top: 10px;
+        font-size: 0.75rem;
+        color: var(--muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+      .video-ytlink:hover {
+        color: var(--b);
+      }
+
+      .video-fallback {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f0f0ec;
+        color: var(--b);
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 1rem;
+        text-decoration: none;
+        border-radius: var(--rad);
+      }
+
+      .play-overlay {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(160deg, #0d0d0d 0%, #111 100%);
+        border-radius: var(--rad);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 14px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        overflow: hidden;
+      }
+
+      /* pyramid SVG behind button */
+      .play-overlay .pyra-bg {
+        position: absolute;
+        width: 85%;
+        opacity: 0.18;
+        pointer-events: none;
+        animation: pyra-pulse 4s ease-in-out infinite;
+      }
+
+      @keyframes pyra-pulse {
+        0%,
+        100% {
+          transform: scale(1) translateY(0);
+          opacity: 0.18;
+        }
+        50% {
+          transform: scale(1.06) translateY(-6px);
+          opacity: 0.26;
+        }
+      }
+
+      /* colored glow rings */
+      .play-overlay::before {
+        content: "";
+        position: absolute;
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: conic-gradient(
+          var(--y),
+          var(--b),
+          var(--r),
+          var(--g),
+          var(--y)
+        );
+        filter: blur(28px);
+        opacity: 0.55;
+        animation: spin 6s linear infinite;
+      }
+
+      @keyframes spin {
+        from {
+          transform: rotate(0deg);
+        }
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .play-btn-circle {
+        position: relative;
+        width: 76px;
+        height: 76px;
+        border-radius: 50%;
+        background: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.3),
+          0 0 0 8px rgba(255, 255, 255, 0.1), 0 12px 32px rgba(0, 0, 0, 0.5);
+        transition: transform var(--ease);
+        z-index: 1;
+      }
+
+      .play-btn-circle svg path {
+        fill: #111;
+      }
+
+      .play-overlay:active .play-btn-circle {
+        transform: scale(0.9);
+      }
+
+      .play-label {
+        position: relative;
+        z-index: 1;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 0.78rem;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.6);
+      }
+
+      /* ══ EXPLANATION ══ */
+      .explanation {
+        margin: 0 20px 16px;
+        background: var(--white);
+        border-radius: var(--rad);
+        padding: 16px 18px;
+        border-left: 4px solid var(--b);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+      }
+
+      .explanation p {
+        color: #333;
+        font-size: 0.9rem;
+        line-height: 1.75;
+      }
+      .explanation p + p {
+        margin-top: 10px;
+      }
+
+      /* ══ FIGURES ══ */
+      .figures-section {
+        margin-bottom: 16px;
+      }
+
+      .figures-label {
+        font-size: 0.68rem;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 1.8px;
+        padding: 0 20px 8px;
+        font-weight: 600;
+      }
+
+      .figures-scroll {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding: 0 20px 12px;
+        scroll-snap-type: x mandatory;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+      }
+      .figures-scroll::-webkit-scrollbar {
+        display: none;
+      }
+
+      .figure-card {
+        flex-shrink: 0;
+        width: 56vw;
+        max-width: 200px;
+        background: var(--white);
+        border-radius: var(--rad);
+        overflow: hidden;
+        scroll-snap-align: start;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+      }
+
+      /* top accent bar per card — rotates through 4 colors via nth-child */
+      .figure-card:nth-child(4n + 1) {
+        border-top: 3px solid var(--y);
+      }
+      .figure-card:nth-child(4n + 2) {
+        border-top: 3px solid var(--b);
+      }
+      .figure-card:nth-child(4n + 3) {
+        border-top: 3px solid var(--r);
+      }
+      .figure-card:nth-child(4n + 4) {
+        border-top: 3px solid var(--g);
+      }
+
+      .figure-card img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        display: block;
+      }
+
+      .figure-placeholder {
+        width: 100%;
+        aspect-ratio: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        background: var(--bg);
+        color: #bbb;
+        font-size: 0.72rem;
+        text-align: center;
+        padding: 12px;
+      }
+      .figure-placeholder svg {
+        opacity: 0.35;
+      }
+
+      figcaption {
+        padding: 8px 11px;
+        font-size: 0.74rem;
+        color: var(--muted);
+        line-height: 1.35;
+        background: var(--white);
+      }
+
+      /* ══ COLOR LEGEND ══ */
+      .color-legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0 20px 24px;
+      }
+
+      .chip {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        background: var(--white);
+        border-radius: 99px;
+        padding: 4px 12px 4px 7px;
+        font-size: 0.75rem;
+        font-weight: 500;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+      }
+      .chip-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* ══ FIXED BOTTOM NAV ══ */
+      .nav-bar {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 20;
+        padding: 10px 20px calc(var(--sab) + 10px);
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border-top: 1px solid var(--border);
+        display: flex;
+        gap: 10px;
+        box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.07);
+      }
+
+      .btn {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 0.88rem;
+        border: none;
+        cursor: pointer;
+        border-radius: 12px;
+        height: 52px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        transition: transform var(--ease), box-shadow var(--ease),
+          opacity var(--ease);
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+      .btn:active {
+        transform: scale(0.94);
+      }
+      .btn:disabled {
+        opacity: 0.25;
+        pointer-events: none;
+      }
+
+      .btn-prev {
+        background: var(--bg);
+        color: var(--text);
+        border: 1.5px solid var(--border);
+        width: 52px;
+        flex-shrink: 0;
+        font-size: 1.2rem;
+        padding: 0;
+        border-radius: 12px;
+      }
+
+      .btn-next {
+        flex: 1;
+        padding: 0 20px;
+        color: #fff;
+        font-weight: 800;
+        letter-spacing: 0.3px;
+        border-radius: 12px;
+      }
+
+      /* ══ COMPLETION ══ */
+      #completion {
+        display: none;
+        text-align: center;
+        padding: 60px 28px calc(var(--nav-h) + var(--sab) + 40px);
+      }
+
+      .pyra-done {
+        margin: 0 auto 28px;
+        width: 80px;
+        animation: float 3s ease-in-out infinite;
+      }
+
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+
+      #completion h2 {
+        font-family: "Syne", sans-serif;
+        font-size: 1.7rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+      }
+
+      #completion p {
+        color: var(--muted);
+        font-size: 0.9rem;
+        max-width: 300px;
+        margin: 0 auto 28px;
+        line-height: 1.65;
+      }
+
+      .btn-restart {
+        display: inline-flex;
+        background: var(--b);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: 0.95rem;
+        padding: 14px 32px;
+        cursor: pointer;
+        gap: 6px;
+        align-items: center;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      /* ══ SPECIAL STEP (Movimentos Básicos) ══ */
+      .step-special-banner {
+        margin: 0 20px 16px;
+        background: linear-gradient(135deg, #1a1a2e, #0f3460);
+        border-radius: var(--rad);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .step-special-banner .pyra-mini {
+        flex-shrink: 0;
+        width: 32px;
+        height: 28px;
+      }
+
+      .step-special-banner p {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.75);
+        line-height: 1.4;
+      }
+
+      .step-special-banner strong {
+        color: #fff;
+      }
+
+      .step-badge-special {
+        font-family: "Syne", sans-serif;
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        background: linear-gradient(
+          135deg,
+          var(--y),
+          var(--r),
+          var(--b),
+          var(--g)
+        );
+        color: #fff;
+        padding: 4px 11px;
+        border-radius: 99px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        /* gradient text fallback: colored bg */
+      }
+
+      /* special dot — diamond shape */
+      .step-dot.special {
+        border-radius: 3px;
+        transform: rotate(45deg) scale(0.85);
+      }
+      .step-dot.special.active {
+        transform: rotate(45deg) scale(1.2);
+      }
+
+      /* ══ VIDEO EXTRA (casos possíveis) ══ */
+      .video-extra {
+        margin: 0 20px 20px;
+        border-radius: var(--rad);
+        overflow: hidden;
+        border: 1.5px solid var(--border);
+        background: var(--white);
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      }
+
+      .video-extra-toggle {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 14px 16px;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        user-select: none;
+      }
+
+      .video-extra-toggle .ve-icon {
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .video-extra-toggle .ve-texts {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .video-extra-toggle .ve-label {
+        font-family: "Syne", sans-serif;
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      .video-extra-toggle .ve-desc {
+        font-size: 0.75rem;
+        color: var(--muted);
+        margin-top: 1px;
+        line-height: 1.3;
+      }
+
+      .video-extra-toggle .ve-arrow {
+        flex-shrink: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+        transition: transform var(--ease);
+      }
+
+      .video-extra.open .ve-arrow {
+        transform: rotate(180deg);
+      }
+
+      .video-extra-body {
+        display: none;
+        padding: 0 16px 16px;
+      }
+
+      .video-extra.open .video-extra-body {
+        display: block;
+      }
+
+      .video-extra-ratio {
+        position: relative;
+        width: 100%;
+        max-width: 240px;
+        margin: 0 auto;
+      }
+
+      .video-extra-ratio::before {
+        content: "";
+        display: block;
+        padding-top: 177.78%;
+      }
+
+      .video-extra-ratio .play-overlay,
+      .video-extra-ratio video {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        border-radius: 10px;
+      }
+
+      /* ══ ANIMATION ══ */
+      .step-view {
+        animation: slideUp 0.3s var(--ease) both;
+      }
+      @keyframes slideUp {
+        from {
+          opacity: 0;
+          transform: translateY(14px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-top">
+        <!-- Pyraminx mini logo: 4 triangles -->
+        <div class="pyra-logo">
+          <svg
+            viewBox="0 0 40 36"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <!-- top tri -->
+            <polygon points="20,0 28,14 12,14" fill="#d4e84a" />
+            <!-- left tri -->
+            <polygon points="12,14 20,28 4,28" fill="#e8453c" />
+            <!-- right tri -->
+            <polygon points="28,14 36,28 20,28" fill="#3b9de8" />
+            <!-- bottom center tri (inverted) -->
+            <polygon points="12,28 28,28 20,16" fill="#3fc87a" />
+          </svg>
+        </div>
+        <div class="hero-text">
+          <h1>Como Montar o <em>Pyraminx</em></h1>
+          <a
+            class="playlist-link"
+            href="https://www.youtube.com/playlist?list=PLs1Gwa00oJXhATdg_JM88YtQH5QkyR9x3"
+            target="_blank"
+            rel="noopener"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#e8453c">
+              <path d="M19.59 12L8 5.5v13L19.59 12z" />
+            </svg>
+            Ver no YouTube
+          </a>
+        </div>
+      </div>
+
+      <!-- colorful triangle stripe -->
+      <div class="hero-stripe" id="heroStripe"></div>
+    </div>
+
+    <!-- PROGRESS -->
+    <div class="progress-strip">
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill" style="width: 20%"></div>
+      </div>
+      <div class="progress-label" id="progressLabel">1 / 5</div>
+    </div>
+
+    <!-- DOTS -->
+    <div class="step-dots" id="stepDots"></div>
+
+    <!-- ══ STEPS DATA ══ -->
+    <script>
+      // Colors used to theme each step badge & nav button
+      const STEP_COLORS = [
+        { hex: "#3b9de8", shadow: "rgba(59,157,232,.35)" }, // azul  - passo 1
+        { hex: "#1a1a2e", shadow: "rgba(26,26,46,.4)" }, // dark  - movimentos (special)
+        { hex: "#e8453c", shadow: "rgba(232,69,60,.35)" }, // vermelho - passo 2
+        { hex: "#3fc87a", shadow: "rgba(63,200,122,.35)" }, // verde - passo 3
+        { hex: "#d4e84a", shadow: "rgba(212,232,74,.35)", textDark: true }, // amarelo - passo 4
+        { hex: "#3b9de8", shadow: "rgba(59,157,232,.35)" }, // azul  - passo 5
+      ];
+
+      const STEPS = [
+        {
+          badge: "Passo 1",
+          title: "Ajustar as Pontas",
+          videoUrl:
+            "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Passo%201.mp4",
+          explanation: [
+            "O primeiro passo é alinhar as <strong>quatro pontas</strong> do Pyraminx — as pequenas peças triangulares nos vértices da pirâmide.",
+            "Cada ponta gira de forma independente com um simples toque lateral dos dedos. Observe a cor da ponta e compare com a peça central logo abaixo: as cores precisam bater.",
+            "Gire a pirâmide entre as mãos examinando cada vértice. Quando todas as quatro pontas estiverem alinhadas, essa etapa está concluída.",
+          ],
+          figures: [
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p1-1.png",
+              caption: "Ponta desalinhada — cor diferente da face abaixo",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p1-2.png",
+              caption: "Giro com toque lateral dos dedos",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p1-3.png",
+              caption: "Todas as pontas corretamente alinhadas",
+            },
+          ],
+          legend: [
+            { color: "#d4e84a", label: "Amarelo" },
+            { color: "#3b9de8", label: "Azul" },
+            { color: "#e8453c", label: "Vermelho" },
+            { color: "#3fc87a", label: "Verde" },
+          ],
+        },
+        {
+          badge: "Movimentos Básicos",
+          title: "Aprenda antes de avançar",
+          isSpecial: true,
+          videoUrl:
+            "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Movimentos%20basicos.mp4",
+          explanation: [
+            "Antes de seguir qualquer algoritmo, é preciso dominar a <strong>gramática dos movimentos</strong>. O Pyraminx tem seis movimentos fundamentais que você precisa memorizar.",
+            "<strong>Esquerda para cima / baixo:</strong> gira a camada lateral esquerda subindo ou descendo. <strong>Direita para cima / baixo:</strong> o mesmo na camada direita.",
+            "<strong>Topo para a direita / esquerda:</strong> gira a parte superior (ponta + camada central) no sentido horário ou anti-horário.",
+            "Os movimentos são curtos e precisos — apenas as camadas externas se movem. Pratique cada um até sentir o encaixe antes de avançar.",
+          ],
+          figures: [
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p2-1.png",
+              caption: "Esquerda para cima e para baixo",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p2-2.png",
+              caption: "Direita para cima e para baixo",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p2-3.png",
+              caption: "Topo para a direita e para a esquerda",
+            },
+          ],
+          legend: [],
+        },
+        {
+          badge: "Passo 2",
+          title: "Agrupar as Peças Centrais",
+          videoUrl:
+            "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Passo%202.mp4",
+          explanation: [
+            "Escolha uma cor para ser a <strong>base</strong> do seu Pyraminx — no exemplo usamos o amarelo. O objetivo é reunir as três peças centrais dessa cor em uma única face.",
+            "Posicione a ponta da cor escolhida no <strong>topo da pirâmide</strong>. Depois gire as camadas laterais (direita e esquerda) para tentar trazer as outras peças da mesma cor para a face frontal.",
+            "Se as peças não aparecerem na mesma face, <strong>rotacione o Pyraminx inteiro</strong> para uma nova posição e tente novamente. Repita até as três peças centrais da cor escolhida estarem reunidas na mesma face.",
+            "Quando conseguir, confirme: as três peças centrais devem mostrar a mesma cor — amarelo, amarelo, amarelo.",
+          ],
+          figures: [
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p3-1.png",
+              caption: "Ponta amarela posicionada no topo",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p3-2.png",
+              caption: "Girando as camadas para buscar as peças amarelas",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p3-3.png",
+              caption: "Três peças centrais amarelas reunidas na mesma face",
+            },
+          ],
+          legend: [
+            { color: "#d4e84a", label: "Amarelo — cor base" },
+            { color: "#3b9de8", label: "Azul" },
+            { color: "#e8453c", label: "Vermelho" },
+            { color: "#3fc87a", label: "Verde" },
+          ],
+        },
+        {
+          badge: "Passo 3",
+          title: "Completar a Face Amarela",
+          videoUrl:
+            "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Passo%203.mp4",
+          videoExtra: {
+            url: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Passo%203%20-%20casos%20possiveis.mp4",
+            label: "📹 Casos Possíveis",
+            description:
+              "Peça amarela no lugar errado? Veja como liberá-la antes de encaixar.",
+          },
+          explanation: [
+            "Com os três centros amarelos agrupados, <strong>vire a pirâmide de cabeça para baixo</strong> — a face amarela fica na base.",
+            "Procure uma peça amarela no topo. Observe a cor secundária dessa peça (ex: vermelho) e gire o topo até essa cor coincidir com o centro da face lateral correspondente.",
+            "<strong>Peça à esquerda:</strong> Topo para a Direita → Esquerda para Cima → Topo para a Esquerda → Esquerda para Baixo.",
+            "<strong>Peça à direita:</strong> Topo para a Esquerda → Direita para Cima → Topo para a Direita → Direita para Baixo.",
+            "Repita para as cores verde e azul até a base estar toda amarela e a primeira camada alinhada.",
+          ],
+          figures: [
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p4-1.png",
+              caption: "Face amarela virada para baixo como base",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p4-2.png",
+              caption: "Alinhando a cor secundária com o centro lateral",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p4-3.png",
+              caption: "Base completa — amarelo e primeira camada alinhados",
+            },
+          ],
+          legend: [
+            { color: "#d4e84a", label: "Amarelo — base" },
+            { color: "#3b9de8", label: "Azul" },
+            { color: "#e8453c", label: "Vermelho" },
+            { color: "#3fc87a", label: "Verde" },
+          ],
+        },
+        {
+          badge: "Passo 4",
+          title: "Alinhar os Cantos Finais",
+          videoUrl:
+            "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Passo%204%20-%20resolvendo%20cantos.mp4",
+          explanation: [
+            "Gire o topo até encontrar uma peça cujo canto coincida com as cores das faces laterais (ex: azul com azul, vermelho com vermelho). Essa é a peça correta.",
+            "Com a peça correta encontrada, <strong>posicione-a na parte de trás</strong> da pirâmide.",
+            "Execute o algoritmo final: <strong>Esq Baixo → Dir Baixo → Esq Cima → Dir Cima → Topo Direita → Esq Cima → Topo Esquerda → Esq Baixo.</strong>",
+            "Após essa sequência, todos os cantos estarão alinhados e a montagem estará concluída.",
+          ],
+          figures: [
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p5-1.png",
+              caption: "Canto correto identificado — cores coincidindo",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p5-2.png",
+              caption: "Peça correta posicionada na parte traseira",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p5-3.png",
+              caption: "Pyraminx com todos os cantos alinhados",
+            },
+          ],
+          legend: [
+            { color: "#3b9de8", label: "Azul" },
+            { color: "#e8453c", label: "Vermelho" },
+            { color: "#3fc87a", label: "Verde" },
+            { color: "#d4e84a", label: "Amarelo" },
+          ],
+        },
+        {
+          badge: "Passo 5",
+          title: "Ajuste Final da Pirâmide",
+          videoUrl:
+            "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Passo%205%20-%20resolvendo%20piramide.mp4",
+          videoExtra: {
+            url: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/Passo%205%20-%20mov.%20com%20direita.mp4",
+            label: "📹 Variação com a Direita",
+            description:
+              "Peça do lado direito? Veja o algoritmo espelhado com a mão direita.",
+          },
+          explanation: [
+            "Quase lá! Uma peça do topo ainda precisa ser rotacionada. Você pode começar pela esquerda ou pela direita — use o lado onde a peça está.",
+            "<strong>Algoritmo pela Esquerda:</strong> Esq Cima → Topo Esquerda → Esq Baixo → Topo Esquerda → Esq Cima → Topo Esquerda → Esq Baixo.",
+            "<strong>Algoritmo pela Direita (espelho):</strong> Dir Cima → Topo Direita → Dir Baixo → Topo Direita → Dir Cima → Topo Direita → Dir Baixo.",
+            "Em alguns casos, repita a sequência <strong>duas vezes</strong>. Ao final, um último giro no topo alinha todas as faces — e o Pyraminx está resolvido! 🎉",
+          ],
+          figures: [
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p6-1.png",
+              caption: "Peça do topo desalinhada — quase lá!",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p6-2.png",
+              caption: "Sequência de movimentos pela esquerda",
+            },
+            {
+              src: "https://tpupjgzesfijjrkyqnlf.supabase.co/storage/v1/object/public/piramix/Piramix/p6-3.png",
+              caption: "Pyraminx completamente resolvido!",
+            },
+          ],
+          legend: [
+            { color: "#3b9de8", label: "Azul" },
+            { color: "#e8453c", label: "Vermelho" },
+            { color: "#3fc87a", label: "Verde" },
+            { color: "#d4e84a", label: "Amarelo" },
+          ],
+        },
+      ];
+    </script>
+
+    <div class="card" id="stepContainer"></div>
+
+    <div id="completion">
+      <!-- Pyraminx done logo, bigger -->
+      <div class="pyra-done">
+        <svg viewBox="0 0 80 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <polygon points="40,0 56,28 24,28" fill="#d4e84a" />
+          <polygon points="24,28 40,56 8,56" fill="#e8453c" />
+          <polygon points="56,28 72,56 40,56" fill="#3b9de8" />
+          <polygon points="24,56 56,56 40,32" fill="#3fc87a" />
+        </svg>
+      </div>
+      <h2>🎉 Pyraminx montado!</h2>
+      <p>Parabéns! Você concluiu todos os passos do tutorial.</p>
+      <button class="btn-restart" onclick="goTo(0)">↩ Recomeçar</button>
+    </div>
+
+    <div class="nav-bar" id="navBar">
+      <button
+        class="btn btn-prev"
+        id="btnPrev"
+        onclick="prev()"
+        disabled
+        aria-label="Passo anterior"
+      >
+        ←
+      </button>
+      <button class="btn btn-next" id="btnNext" onclick="next()">
+        Próximo passo →
+      </button>
+    </div>
+
+    <script>
+      let current = 0;
+      const PALETTE = [
+        "#3b9de8",
+        "#1a1a2e",
+        "#e8453c",
+        "#3fc87a",
+        "#d4e84a",
+        "#3b9de8",
+      ];
+
+      /* hero stripe */
+      (function buildStripe() {
+        const stripe = document.getElementById("heroStripe");
+        const cols = [
+          "#d4e84a",
+          "#e8453c",
+          "#3b9de8",
+          "#3fc87a",
+          "#d4e84a",
+          "#e8453c",
+          "#3b9de8",
+          "#3fc87a",
+          "#d4e84a",
+          "#e8453c",
+          "#3b9de8",
+          "#3fc87a",
+        ];
+        cols.forEach((c) => {
+          const d = document.createElement("div");
+          d.className = "stripe-tri";
+          d.style.background = c;
+          stripe.appendChild(d);
+        });
+      })();
+
+      /* toggle extra video card */
+      function toggleExtra(id) {
+        document.getElementById(id).classList.toggle("open");
+      }
+
+      /* load video on demand */
+      function loadVideo(overlay, url) {
+        const ratio = overlay.parentElement;
+        const video = document.createElement("video");
+        video.src = url;
+        video.controls = true;
+        video.playsinline = true;
+        video.autoplay = true;
+        video.style.position = "absolute";
+        video.style.inset = "0";
+        video.style.width = "100%";
+        video.style.height = "100%";
+        video.style.objectFit = "cover";
+        video.style.borderRadius = "var(--rad)";
+        video.style.background = "#000";
+        ratio.innerHTML = "";
+        ratio.appendChild(video);
+        video.play().catch(() => {});
+      }
+
+      /* dots */
+      function buildDots() {
+        const wrap = document.getElementById("stepDots");
+        STEPS.forEach((s, i) => {
+          const d = document.createElement("div");
+          d.className = s.isSpecial ? "step-dot special" : "step-dot";
+          d.style.background = "#d8d8d0";
+          wrap.appendChild(d);
+        });
+      }
+
+      function updateDots(idx) {
+        document.querySelectorAll(".step-dot").forEach((d, i) => {
+          d.classList.toggle("active", i === idx);
+          d.classList.toggle("done", i < idx);
+          if (i === idx) d.style.background = PALETTE[idx];
+          else if (i < idx) d.style.background = PALETTE[i];
+          else d.style.background = "#d8d8d0";
+        });
+      }
+
+      function updateProgress(idx) {
+        const pct = Math.round(((idx + 1) / STEPS.length) * 100);
+        document.getElementById("progressFill").style.width = pct + "%";
+        // Count only non-special steps for display
+        const totalReal = STEPS.filter((s) => !s.isSpecial).length;
+        const doneReal = STEPS.slice(0, idx + 1).filter(
+          (s) => !s.isSpecial
+        ).length;
+        const s = STEPS[idx];
+        document.getElementById("progressLabel").textContent = s.isSpecial
+          ? "Movimentos Básicos"
+          : `Passo ${doneReal} de ${totalReal}`;
+      }
+
+      function updateNav(idx) {
+        document.getElementById("btnPrev").disabled = idx === 0;
+        const btn = document.getElementById("btnNext");
+        const c = STEP_COLORS[idx];
+        btn.style.background = c.hex;
+        btn.style.color = c.textDark ? "#111" : "#fff";
+        btn.style.boxShadow = `0 4px 18px ${c.shadow}`;
+        btn.textContent =
+          idx === STEPS.length - 1 ? "✓ Concluir" : "Próximo passo →";
+      }
+
+      function render(idx) {
+        const s = STEPS[idx];
+        const c = STEP_COLORS[idx];
+        const container = document.getElementById("stepContainer");
+
+        /* video */
+        let videoHTML = "";
+        if (s.videoUrl) {
+          videoHTML = `
+      <div class="video-outer">
+        <div class="video-wrap">
+          <div class="video-ring"></div>
+          <div class="video-ratio" id="vr-${idx}">
+            <div class="play-overlay" onclick="loadVideo(this, '${s.videoUrl}')">
+              <svg class="pyra-bg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="100,10 160,120 40,120" fill="#d4e84a"/>
+                <polygon points="40,120 100,180 10,180" fill="#e8453c"/>
+                <polygon points="160,120 190,180 100,180" fill="#3b9de8"/>
+                <polygon points="40,120 160,120 100,68" fill="#3fc87a"/>
+              </svg>
+              <div class="play-btn-circle">
+                <svg viewBox="0 0 24 24" width="36" height="36"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              </div>
+              <span class="play-label">Toque para assistir</span>
+            </div>
+          </div>
+        </div>
+        <a class="video-ytlink" href="${s.videoUrl}" target="_blank" rel="noopener">↗ Abrir em nova aba</a>
+      </div>`;
+        } else if (s.videoId) {
+          videoHTML = `
+      <div class="video-outer">
+        <div class="video-wrap">
+          <div class="video-ring"></div>
+          <div class="video-ratio">
+            <iframe src="https://www.youtube.com/embed/${s.videoId}"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen></iframe>
+          </div>
+        </div>
+      </div>`;
+        }
+
+        /* video extra */
+        let videoExtraHTML = "";
+        if (s.videoExtra) {
+          const ve = s.videoExtra;
+          const extraId = "ve-" + idx;
+          videoExtraHTML = `
+      <div class="video-extra" id="${extraId}">
+        <div class="video-extra-toggle" onclick="toggleExtra('${extraId}')">
+          <span class="ve-icon">🎬</span>
+          <div class="ve-texts">
+            <div class="ve-label">${ve.label}</div>
+            <div class="ve-desc">${ve.description}</div>
+          </div>
+          <span class="ve-arrow">▼</span>
+        </div>
+        <div class="video-extra-body">
+          <div class="video-extra-ratio">
+            <div class="play-overlay" onclick="loadVideo(this, '${ve.url}')">
+              <svg class="pyra-bg" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="100,10 160,120 40,120" fill="#d4e84a"/>
+                <polygon points="40,120 100,180 10,180" fill="#e8453c"/>
+                <polygon points="160,120 190,180 100,180" fill="#3b9de8"/>
+                <polygon points="40,120 160,120 100,68" fill="#3fc87a"/>
+              </svg>
+              <div class="play-btn-circle">
+                <svg viewBox="0 0 24 24" width="28" height="28"><path d="M8 5.14v14l11-7-11-7z"/></svg>
+              </div>
+              <span class="play-label">Toque para assistir</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+        }
+
+        /* explanation */
+        const explHTML = s.explanation.map((p) => `<p>${p}</p>`).join("");
+
+        /* figures */
+        let figuresHTML = "";
+        if (s.figures && s.figures.length) {
+          const items = s.figures
+            .map((fig) => {
+              const img = fig.src
+                ? `<img src="${fig.src}" alt="${fig.caption}" />`
+                : `<div class="figure-placeholder">
+             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="1.5">
+               <rect x="3" y="3" width="18" height="18" rx="2"/>
+               <circle cx="8.5" cy="8.5" r="1.5"/>
+               <polyline points="21 15 16 10 5 21"/>
+             </svg>
+             <span>Imagem em breve</span>
+           </div>`;
+              return `<figure class="figure-card">${img}<figcaption>${fig.caption}</figcaption></figure>`;
+            })
+            .join("");
+          figuresHTML = `
+      <div class="figures-section">
+        <div class="figures-label">Ilustrações</div>
+        <div class="figures-scroll">${items}</div>
+      </div>`;
+        }
+
+        /* legend */
+        const legendHTML =
+          s.legend && s.legend.length
+            ? `<div class="color-legend">${s.legend
+                .map(
+                  (l) =>
+                    `<div class="chip"><div class="chip-dot" style="background:${l.color}"></div><span>${l.label}</span></div>`
+                )
+                .join("")}</div>`
+            : "";
+
+        /* explanation border color matches step */
+        const badgeHTML = s.isSpecial
+          ? `<div class="step-badge-special">${s.badge}</div>`
+          : `<div class="step-badge" style="background:${c.hex};color:${
+              c.textDark ? "#111" : "#fff"
+            }">${s.badge}</div>`;
+
+        const specialBanner = s.isSpecial
+          ? `
+    <div class="step-special-banner">
+      <svg class="pyra-mini" viewBox="0 0 40 36" fill="none">
+        <polygon points="20,0 28,14 12,14" fill="#d4e84a"/>
+        <polygon points="12,14 20,28 4,28" fill="#e8453c"/>
+        <polygon points="28,14 36,28 20,28" fill="#3b9de8"/>
+        <polygon points="12,28 28,28 20,16" fill="#3fc87a"/>
+      </svg>
+      <p><strong>Seção introdutória.</strong> Estes movimentos são a base de todos os algoritmos. Estude antes de avançar para o Passo 2.</p>
+    </div>`
+          : "";
+
+        container.innerHTML = `
+    <div class="step-view">
+      <div class="step-header">
+        ${badgeHTML}
+        <div class="step-title">${s.title}</div>
+      </div>
+      ${videoHTML}
+      ${videoExtraHTML}
+      ${specialBanner}
+      <div class="explanation" style="border-left-color:${c.hex}">${explHTML}</div>
+      ${figuresHTML}
+      ${legendHTML}
+    </div>`;
+
+        updateDots(idx);
+        updateProgress(idx);
+        updateNav(idx);
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function goTo(idx) {
+        current = idx;
+        document.getElementById("completion").style.display = "none";
+        document.getElementById("stepContainer").style.display = "block";
+        document.getElementById("navBar").style.display = "flex";
+        render(idx);
+      }
+
+      function next() {
+        if (current < STEPS.length - 1) {
+          current++;
+          render(current);
+        } else {
+          document.getElementById("stepContainer").style.display = "none";
+          document.getElementById("navBar").style.display = "none";
+          document.getElementById("completion").style.display = "block";
+          document.querySelectorAll(".step-dot").forEach((d, i) => {
+            d.classList.remove("active");
+            d.classList.add("done");
+            d.style.background = PALETTE[i];
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      }
+
+      function prev() {
+        if (current > 0) {
+          current--;
+          render(current);
+        }
+      }
+
+      buildDots();
+      render(0);
+    </script>
+  </body>
+</html>
